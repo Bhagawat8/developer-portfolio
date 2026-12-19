@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#fffaf2" />
+    <meta
+      name="description"
+      content="Bhagawat Karhale’s software development portfolio. Explore machine learning case studies and try the Django REST API behind the site."
+    />
+    <link rel="icon" href="/mark.svg" type="image/svg+xml" />
+    <title>Bhagawat Karhale · Software developer</title>
+    <script>
+      try {
+        const t = localStorage.getItem("bk-theme");
+        document.documentElement.dataset.theme =
+          t === "light" || t === "dark"
+            ? t
+            : matchMedia("(prefers-color-scheme: dark)").matches
+              ? "dark"
+              : "light";
+      } catch {
+        document.documentElement.dataset.theme = matchMedia(
+          "(prefers-color-scheme: dark)",
+        ).matches
+          ? "dark"
+          : "light";
+      }
+      if (document.documentElement.dataset.theme === "dark") {
+        document.querySelector('meta[name="theme-color"]').content = "#100f23";
+      }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
