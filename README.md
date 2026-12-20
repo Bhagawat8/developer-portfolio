@@ -2,6 +2,45 @@
 
 A React and TypeScript frontend backed by Django REST Framework and SQLite. Explore Bhagawat’s three internships, browse ten searchable project case studies, or inspect the live REST endpoints powering the site.
 
+**Live website:** [developer-portfolio-bdyn.onrender.com](https://developer-portfolio-bdyn.onrender.com/)
+
+## Technology stack
+
+- **Frontend:** React, TypeScript, React Router, CSS, Vite and Lucide icons.
+- **Backend:** Python, Django and Django REST Framework.
+- **Database:** SQLite, populated with project data through Django migrations.
+- **Serving and deployment:** Waitress, WhiteNoise, Docker and Render.
+- **Development:** OpenAI Codex was used to generate and improve code, implement features and troubleshoot issues.
+
+## Project structure
+
+```text
+portfolio/
+├── src/                      React pages, components, API client and styles
+│   ├── main.tsx              App entry point, routes and page components
+│   ├── WorkPage.tsx          Experience and project gallery
+│   ├── AboutPage.tsx         Education, certifications and AI tools
+│   ├── Shared.tsx            Shared links and interface components
+│   ├── Skills.tsx            Skill list component
+│   └── api.ts                API types and data-fetching hook
+├── public/                   Images, project covers and site icon
+├── catalog/                  Django app, project data and API
+│   ├── models.py             Project database model
+│   ├── views.py              API endpoints and serializers
+│   ├── experience.py         Internship details
+│   ├── case_studies.py       Featured project contributions
+│   ├── skills.py             Skills and work mappings
+│   ├── migrations/           Database schema and seed data
+│   └── tests.py              Backend tests
+├── server/                   Django settings, routes and WSGI entry point
+├── manage.py                 Django management commands
+├── index.html                Frontend HTML entry point
+├── package.json              Frontend dependencies and scripts
+├── requirements.txt          Python dependencies
+├── Dockerfile                Production container build
+└── Procfile                  Web server startup command
+```
+
 ## Open the local site
 
 Visit [Home](http://127.0.0.1:8195/), [Work](http://127.0.0.1:8195/work), [Experience](http://127.0.0.1:8195/experience), or [About](http://127.0.0.1:8195/about) on this computer. After restarting the computer, open PowerShell in this folder and run the following command. Keep the terminal open while viewing the site.
