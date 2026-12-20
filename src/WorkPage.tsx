@@ -342,9 +342,10 @@ export default function WorkPage() {
             Selected <em>work.</em>
           </h1>
           <p>
-            My work spans <strong>three internships</strong> and{" "}
-            <strong>ten GitHub projects</strong>—from multi-agent support
-            workflows and Document AI pipelines to Django REST APIs.
+            Explore what I built across <strong>three internships</strong> and{" "}
+            <strong>ten of my top GitHub projects</strong>, including
+            multi-agent support systems, document AI pipelines, and Django REST
+            APIs.
           </p>
           <div className="actions">
             <a className="btn primary" href="#projects">

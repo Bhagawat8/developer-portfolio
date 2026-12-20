@@ -8,13 +8,6 @@
 .background {
   margin-bottom: 2rem;
 }
-.background .availability-line {
-  margin: 0 0 0.85rem;
-}
-.background .lede {
-  max-width: 75ch;
-  margin-bottom: 0.85rem;
-}
 .profiles {
   display: flex;
   align-items: center;

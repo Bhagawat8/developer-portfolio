@@ -7,6 +7,7 @@ from rest_framework import generics, serializers
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 
+from .case_studies import FEATURED_CONTRIBUTIONS
 from .experience import EXPERIENCE
 from .models import Project
 from .skills import ADDITIONAL_SKILLS, CORE_SKILL_GROUPS, JOB_SKILLS, PROJECT_SKILLS
@@ -53,6 +54,11 @@ class ProjectSummary(serializers.ModelSerializer):
 
 
 class ProjectCaseStudy(ProjectSummary):
+    contribution_details = serializers.SerializerMethodField()
+
+    def get_contribution_details(self, project):
+        return FEATURED_CONTRIBUTIONS.get(project.slug)
+
     class Meta(ProjectSummary.Meta):
         fields = [
             *ProjectSummary.Meta.fields,
@@ -61,6 +67,7 @@ class ProjectCaseStudy(ProjectSummary):
             "limitation",
             "highlights",
             "pipeline",
+            "contribution_details",
         ]
 
 

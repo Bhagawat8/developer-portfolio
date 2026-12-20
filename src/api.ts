@@ -63,6 +63,11 @@ export type CaseStudy = Project & {
   limitation: string;
   highlights: string[];
   pipeline: string[];
+  contribution_details?: {
+    contribution: string;
+    verification_label: string;
+    verification: string;
+  } | null;
 };
 
 type Resource<T> =

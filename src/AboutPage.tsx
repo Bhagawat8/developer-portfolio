@@ -9,7 +9,6 @@ import {
   Cloud,
   CodeXml,
   GraduationCap,
-  MapPin,
   Sparkle,
   Terminal,
 } from "lucide-react";
@@ -195,18 +194,6 @@ export default function AboutPage({ profile }: { profile: Profile }) {
           </h1>
           <ResumeLink primary />
         </div>
-        <p className="availability-line">
-          <MapPin size={16} aria-hidden />
-          <span>{profile.availability}</span>
-          <span aria-hidden>·</span>
-          <span>{profile.location}</span>
-        </p>
-        <p className="lede">
-          While studying computer science at RGIPT, I went from building AI
-          agents for scriptwriting to helping people query databases in plain
-          English. At Baker Hughes, I worked with scanned engineering reports,
-          where a number’s position on the page can matter as much as its value.
-        </p>
         <div className="profiles">
           <EmailLink email={profile.email} />
           <CopyEmailButton email={profile.email} />

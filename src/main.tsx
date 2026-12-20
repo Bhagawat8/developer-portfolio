@@ -184,7 +184,7 @@ function Home() {
               Featured <em>projects</em>
             </h2>
             <Link className="text-link" to="/work#projects">
-              All {projectsReq.result.state === "ready" ? projectsReq.result.data.length : 10} projects{" "}
+              Browse selected projects{" "}
               <ArrowRight size={18} aria-hidden />
             </Link>
           </div>
@@ -308,6 +308,18 @@ function Study() {
           <Skills items={[...new Set([...p.stack, ...p.skills])]} />
         </aside>
         <div>
+          {p.contribution_details && (
+            <>
+              <section className="prose">
+                <h2>My contribution</h2>
+                <p>{p.contribution_details.contribution}</p>
+              </section>
+              <section className="prose">
+                <h2>{p.contribution_details.verification_label}</h2>
+                <p>{p.contribution_details.verification}</p>
+              </section>
+            </>
+          )}
           {p.pipeline.length > 0 && (
             <section className="prose pipeline-section">
               <h2>
