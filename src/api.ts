@@ -1,9 +1,18 @@
 import { useEffect, useState } from "react";
 
+export type SkillGroup = {
+  label: string;
+  items: string[];
+};
+
 export type Profile = {
   name: string;
   role: string;
+  availability: string;
+  location: string;
+  email: string;
   skills: string[];
+  skillGroups: SkillGroup[];
   additionalSkills: string[];
   technicalSkills: string[];
   github: string;
@@ -12,10 +21,13 @@ export type Profile = {
   education: {
     degree: string;
     institution: string;
+    note?: string;
+    url?: string;
     period: string;
   };
   certifications: {
     title: string;
+    kind?: string;
     issuer: string;
     date: string;
     url: string;
@@ -26,9 +38,11 @@ export type Profile = {
     role: string;
     period: string;
     location: string;
+    summary?: string;
     highlights: string[];
   }[];
 };
+
 export type Project = {
   slug: string;
   title: string;
@@ -36,14 +50,21 @@ export type Project = {
   summary: string;
   stack: string[];
   skills: string[];
+  topics: string[];
+  outcome: string;
+  period: string;
+  featured: boolean;
   repository: string;
 };
+
 export type CaseStudy = Project & {
   problem: string;
   approach: string;
   limitation: string;
   highlights: string[];
+  pipeline: string[];
 };
+
 type Resource<T> =
   | { state: "loading" }
   | { state: "error"; missing: boolean }

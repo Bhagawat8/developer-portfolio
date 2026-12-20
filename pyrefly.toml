@@ -1,0 +1,12 @@
+project-includes = [
+    "catalog/**/*.py",
+    "server/**/*.py",
+    "manage.py",
+]
+project-excludes = [
+    ".venv/**",
+    "node_modules/**",
+    "dist/**",
+]
+search-path = ["."]
+python-interpreter-path = ".venv/Scripts/python.exe"

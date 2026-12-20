@@ -1,17 +1,16 @@
-import { ExternalLink } from "./Shared";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
   BrowserRouter,
   Link,
   NavLink,
+  Navigate,
   Route,
   Routes,
   useLocation,
   useParams,
 } from "react-router-dom";
-import { useApi, type Profile, type CaseStudy } from "./api";
-import Surface from "./Surface";
+import { useApi, type CaseStudy, type Profile, type Project } from "./api";
 import { Skills } from "./Skills";
 import {
   ArrowLeft,
@@ -20,16 +19,19 @@ import {
   Braces,
   BrainCircuit,
   CodeXml,
+  GitBranch,
+  MapPin,
   Moon,
-  Play,
   Server,
   Sun,
-  Terminal,
 } from "lucide-react";
 import "@fontsource-variable/dm-sans/wght.css";
 import "@fontsource/instrument-serif/latin-400-italic.css";
 import "./style.css";
 import {
+  CopyEmailButton,
+  EmailLink,
+  ExternalLink,
   Eyebrow,
   Failure,
   github,
@@ -38,7 +40,7 @@ import {
   ResumeLink,
 } from "./Shared";
 import AboutPage from "./AboutPage";
-import WorkPage, { CompanyIcon, ProjectCover } from "./WorkPage";
+import WorkPage, { CompanyIcon, ProjectCard, ProjectCover } from "./WorkPage";
 
 function ThemeButton() {
   const [dark, setDark] = useState(
@@ -71,55 +73,68 @@ function ThemeButton() {
 
 const specialties = [
   {
-    title: "Backend development",
-    icon: Server,
-    tools: "Python · Django · SQL · Docker",
-    description:
-      "I design database schemas, write SQL queries and build backend services in Python. I use Redis to cache data and move slow tasks to background workers, then package services with Docker.",
-  },
-  {
-    title: "Machine learning",
+    title: "Machine learning & AI",
     icon: BrainCircuit,
-    tools: "PyTorch · scikit-learn · LangChain",
+    tools: "PyTorch · LangGraph · RAG · OCR",
     description:
-      "I prepare data with pandas and NumPy, train models with scikit-learn and fine-tune neural networks in PyTorch. I use LangChain and LangGraph to build AI agents that retrieve information from documents.",
+      "I train and evaluate tabular and vision-language models in PyTorch and scikit-learn, and build LangGraph and RAG pipelines grounded in retrieved documents and deterministic rules.",
   },
   {
     title: "API development",
     icon: Braces,
     tools: "FastAPI · Django REST Framework · Postman",
     description:
-      "I build REST APIs with FastAPI and Django REST Framework and integrate LLM APIs into applications. I use Postman to test authentication, access permissions and how endpoints handle invalid requests.",
+      "I design REST endpoints with FastAPI and Django REST Framework, integrate self-hosted and cloud LLMs, and verify contracts, edge cases, and failure recovery with automated tests.",
+  },
+  {
+    title: "Backend development",
+    icon: Server,
+    tools: "Python · Django · PostgreSQL · Redis · Docker",
+    description:
+      "I design schemas, optimize SQL queries, and build Python and C#/.NET backend services. I use Redis and Airflow/Kafka queues to handle slow work asynchronously and package services with Docker.",
   },
 ];
 
 function Home() {
-  const { result, retry } = useApi<Profile>("/api/profile/");
-  if (result.state === "error") return <Failure retry={retry} />;
-  if (result.state === "loading") return <p role="status">Loading profile…</p>;
-  const [first, ...last] = result.data.name.split(" ");
+  const profileReq = useApi<Profile>("/api/profile/");
+  const projectsReq = useApi<Project[]>("/api/projects/");
+  if (profileReq.result.state === "error")
+    return <Failure retry={profileReq.retry} />;
+  if (profileReq.result.state === "loading")
+    return <p role="status">Loading profile…</p>;
+  const profile = profileReq.result.data;
+  const [first, ...last] = profile.name.split(" ");
+  const featured =
+    projectsReq.result.state === "ready"
+      ? projectsReq.result.data.filter((project) => project.featured)
+      : [];
+
   return (
     <div className="page home-page">
       <section className="intro-grid">
         <div className="bio">
-          <Eyebrow>{result.data.role}</Eyebrow>
+          <Eyebrow>{profile.role}</Eyebrow>
           <h1>
             {first} <em>{last.join(" ")}.</em>
           </h1>
           <p>
-            I build <strong>backend services and REST APIs</strong> that turn
-            machine learning models into tools people can use.
+            I build <strong>AI services, REST APIs, and backend systems</strong>{" "}
+            that turn models into reliable software.
+          </p>
+          <p className="availability-line">
+            <MapPin size={16} aria-hidden />
+            <span>{profile.availability}</span>
           </p>
           <div className="actions">
             <Link className="btn primary" to="/work">
               Explore my work <ArrowRight size={18} aria-hidden />
             </Link>
-            <ExternalLink href={result.data.github}>
+            <ResumeLink />
+            <EmailLink email={profile.email} label="Email" />
+            <CopyEmailButton email={profile.email} />
+            <ExternalLink href={profile.github}>
               GitHub <ArrowUpRight size={17} aria-hidden />
             </ExternalLink>
-            <Link to="/about">
-              About me <ArrowRight size={17} aria-hidden />
-            </Link>
           </div>
         </div>
         <Print>
@@ -130,7 +145,58 @@ function Home() {
           />
         </Print>
       </section>
-      <section>
+
+      <section className="home-section">
+        <div className="section-title">
+          <h2>
+            Work <em>experience</em>
+          </h2>
+          <Link className="text-link" to="/experience">
+            Full experience <ArrowRight size={18} aria-hidden />
+          </Link>
+        </div>
+        <div className="experience-stack">
+          {profile.experience.map((job) => (
+            <Link
+              key={job.company}
+              to={"/experience#" + job.company.replaceAll(" ", "-")}
+              className="role-preview"
+            >
+              <span className="role-top">
+                <CompanyIcon company={job.company} />
+                <span>{job.period}</span>
+              </span>
+              <h3>{job.company}</h3>
+              <span className="job-role">
+                {job.role} · {job.location}
+              </span>
+              <p className="takeaway">{job.summary ?? job.highlights[0]}</p>
+              <Skills items={job.skills} />
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {featured.length > 0 && (
+        <section className="home-section">
+          <div className="section-title">
+            <h2>
+              Featured <em>projects</em>
+            </h2>
+            <Link className="text-link" to="/work#projects">
+              All {projectsReq.result.state === "ready" ? projectsReq.result.data.length : 10} projects{" "}
+              <ArrowRight size={18} aria-hidden />
+            </Link>
+          </div>
+          <div className="cards">
+            {featured.map((project) => (
+              <ProjectCard key={project.slug} project={project} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      <section className="home-section">
         <div className="section-title">
           <h2>
             Technical <em>skills</em>
@@ -149,27 +215,18 @@ function Home() {
             </article>
           ))}
         </div>
-        <Skills items={result.data.technicalSkills} />
-      </section>
-      <section className="playground">
-        <div>
-          <h2>
-            Under the <em>hood</em>
-          </h2>
-          <p className="lede">
-            I drew this knot in the browser with TypeScript and Canvas. Move the
-            slider to see how its curves fit together in 3D.
-          </p>
-          <p className="lede">
-            I’ve used OpenAI Codex, Claude Code and Google Antigravity for
-            software development. Here, I used Codex to connect React to Django
-            REST Framework and test the search API.
-          </p>
-          <Link className="text-link" to="/lab">
-            Try the API Lab <ArrowRight size={18} aria-hidden />
-          </Link>
+        <div className="skill-groups">
+          {profile.skillGroups.map((group) => (
+            <div className="skill-group" key={group.label}>
+              <h3>{group.label}</h3>
+              <Skills items={group.items} />
+            </div>
+          ))}
+          <div className="skill-group additional">
+            <h3>Additional coursework &amp; tooling</h3>
+            <Skills items={profile.additionalSkills} />
+          </div>
         </div>
-        <Surface />
       </section>
     </div>
   );
@@ -182,23 +239,33 @@ function Missing() {
       <h1>
         Page not found<em>.</em>
       </h1>
-      <Link className="btn" to="/work">
+      <Link className="btn primary" to="/work">
         Browse projects
       </Link>
     </section>
   );
 }
+
 function Study() {
   const { slug } = useParams();
   const { state } = useLocation();
   const { result, retry } = useApi<CaseStudy>(
     "/api/projects/" + encodeURIComponent(slug || "") + "/",
   );
+  const catalogReq = useApi<Project[]>("/api/projects/");
+
   if (result.state === "loading")
     return <p role="status">Loading case study…</p>;
   if (result.state === "error")
     return result.missing ? <Missing /> : <Failure retry={retry} />;
   const p = result.data;
+
+  const catalog = catalogReq.result.state === "ready" ? catalogReq.result.data : [];
+  const index = catalog.findIndex((item) => item.slug === p.slug);
+  const prevProject = index > 0 ? catalog[index - 1] : null;
+  const nextProject =
+    index >= 0 && index < catalog.length - 1 ? catalog[index + 1] : null;
+
   return (
     <article className="page study">
       <Link
@@ -213,12 +280,16 @@ function Study() {
       </Link>
       <div className="intro-grid">
         <div className="bio">
-          <Eyebrow>{p.category}</Eyebrow>
+          <Eyebrow>
+            {p.category}
+            {p.period ? ` · ${p.period}` : ""}
+          </Eyebrow>
           <h1>
             {p.title}
             <em>.</em>
           </h1>
           <p>{p.summary}</p>
+          {p.outcome && <p className="outcome study-outcome">{p.outcome}</p>}
           <div className="actions">
             <ExternalLink className="btn primary" href={p.repository}>
               View source on GitHub <ArrowUpRight size={18} aria-hidden />
@@ -237,6 +308,18 @@ function Study() {
           <Skills items={[...new Set([...p.stack, ...p.skills])]} />
         </aside>
         <div>
+          {p.pipeline.length > 0 && (
+            <section className="prose pipeline-section">
+              <h2>
+                <GitBranch aria-hidden size={22} /> System architecture flow
+              </h2>
+              <ol className="pipeline" aria-label="System pipeline stages">
+                {p.pipeline.map((step) => (
+                  <li key={step}>{step}</li>
+                ))}
+              </ol>
+            </section>
+          )}
           {p.highlights.length > 0 && (
             <section className="prose">
               <h2>Project highlights</h2>
@@ -247,21 +330,36 @@ function Study() {
               </ul>
             </section>
           )}
-          <details className="design-notes">
-            <summary>Design decisions and limitations</summary>
+          <div className="design-sections">
             {[
               ["The problem", p.problem],
               ["How it works", p.approach],
-              ["Limitations", p.limitation],
+              ["Limitations & trade-offs", p.limitation],
             ].map(([heading, copy]) => (
               <section className="prose" key={heading}>
                 <h2>{heading}</h2>
                 <p>{copy}</p>
               </section>
             ))}
-          </details>
+          </div>
         </div>
       </div>
+      {(prevProject || nextProject) && (
+        <nav className="study-pager" aria-label="Case study navigation">
+          {prevProject ? (
+            <Link className="text-link" to={"/work/" + prevProject.slug}>
+              <ArrowLeft size={17} aria-hidden /> {prevProject.title}
+            </Link>
+          ) : (
+            <span />
+          )}
+          {nextProject && (
+            <Link className="text-link" to={"/work/" + nextProject.slug}>
+              {nextProject.title} <ArrowRight size={17} aria-hidden />
+            </Link>
+          )}
+        </nav>
+      )}
     </article>
   );
 }
@@ -276,6 +374,7 @@ function Experience() {
   if (result.state === "error") return <Failure retry={retry} />;
   if (result.state === "loading")
     return <p role="status">Loading experience…</p>;
+  const profile = result.data;
   return (
     <section className="page">
       <Link className="text-link back" to="/work">
@@ -285,13 +384,16 @@ function Experience() {
         <h1>
           My <em>experience.</em>
         </h1>
-        <ResumeLink />
+        <div className="actions inline-actions">
+          <EmailLink email={profile.email} label="Email" />
+          <ResumeLink />
+        </div>
       </div>
       <p className="lede">
-        Three internships working on engineering documents, natural-language
-        analytics and AI-assisted media production.
+        Three internships working on engineering document extraction,
+        natural-language SQL analytics, and AI-assisted media workflows.
       </p>
-      {result.data.experience.map((job) => (
+      {profile.experience.map((job) => (
         <article
           className="job"
           key={job.company}
@@ -325,126 +427,6 @@ function About() {
   return <AboutPage profile={result.data} />;
 }
 
-function Lab() {
-  const [resource, setResource] = useState("projects"),
-    [query, setQuery] = useState(""),
-    [busy, setBusy] = useState(false);
-  const [response, setResponse] = useState<{
-    body: string;
-    meta: string;
-    path: string;
-  } | null>(null);
-  const active = useRef<AbortController | null>(null);
-  useEffect(() => () => active.current?.abort(), []);
-  const path =
-    resource === "profile"
-      ? "/api/profile/"
-      : "/api/projects/" +
-        (query.trim() ? "?q=" + encodeURIComponent(query.trim()) : "");
-  async function run(e: FormEvent) {
-    e.preventDefault();
-    const controller = new AbortController();
-    active.current?.abort();
-    active.current = controller;
-    setBusy(true);
-    const start = performance.now();
-    try {
-      const res = await fetch(path, {
-        signal: controller.signal,
-        cache: "no-store",
-      });
-      const data = await res.json();
-      if (!controller.signal.aborted)
-        setResponse({
-          path,
-          body: JSON.stringify(data, null, 2),
-          meta:
-            res.status +
-            " " +
-            res.statusText +
-            " · " +
-            Math.round(performance.now() - start) +
-            " ms",
-        });
-    } catch {
-      if (!controller.signal.aborted)
-        setResponse({
-          path,
-          meta: "Request failed",
-          body: "The API did not return JSON. Check the connection and run the request again.",
-        });
-    } finally {
-      if (!controller.signal.aborted) setBusy(false);
-    }
-  }
-  return (
-    <section className="page">
-      <Eyebrow>Django REST Framework</Eyebrow>
-      <h1>
-        API <em>Lab.</em>
-      </h1>
-      <p className="lede">
-        Send a request to the backend that powers this portfolio. Try searching
-        for “Chroma” to find the project that uses it.
-      </p>
-      <div className="lab">
-        <form onSubmit={run}>
-          <h2>
-            <Braces aria-hidden />
-            Request
-          </h2>
-          <label className="field" htmlFor="resource">
-            Resource
-          </label>
-          <select
-            id="resource"
-            value={resource}
-            onChange={(e) => setResource(e.target.value)}
-          >
-            <option value="projects">Projects</option>
-            <option value="profile">Profile</option>
-          </select>
-          {resource === "projects" && (
-            <>
-              <label className="field" htmlFor="query">
-                Search term (optional)
-              </label>
-              <input
-                id="query"
-                value={query}
-                placeholder="e.g. Chroma"
-                onChange={(e) => setQuery(e.target.value)}
-              />
-            </>
-          )}
-          <code className="request-path">GET {path}</code>
-          <button className="btn primary" disabled={busy}>
-            <Play size={16} fill="currentColor" aria-hidden />{" "}
-            {busy ? "Sending…" : "Run request"}
-          </button>
-        </form>
-        <div className="console">
-          <div className="console-top">
-            <h2>
-              <Terminal aria-hidden />
-              Response
-            </h2>
-            <span role="status">
-              {busy ? "Pending" : response?.meta || "Ready"}
-            </span>
-          </div>
-          {response && (
-            <code className="response-path">GET {response.path}</code>
-          )}
-          <pre tabIndex={0} aria-label="JSON response">
-            {response?.body || "Run a request to see the JSON response."}
-          </pre>
-        </div>
-      </div>
-    </section>
-  );
-}
-
 function App() {
   const { pathname } = useLocation();
   const main = useRef<HTMLElement>(null);
@@ -459,9 +441,7 @@ function App() {
             ? "About"
             : pathname === "/experience"
               ? "Experience"
-              : pathname === "/lab"
-                ? "API Lab"
-                : "Software developer";
+              : "AI Engineer and Backend";
     document.title = "Bhagawat Karhale · " + title;
     if (previous.current !== pathname) {
       window.scrollTo(0, 0);
@@ -483,13 +463,13 @@ function App() {
           <nav aria-label="Main navigation">
             <NavLink to="/">Home</NavLink>
             <NavLink
-              className={pathname === "/experience" ? "active" : undefined}
+              className={pathname.startsWith("/work") ? "active" : undefined}
               to="/work"
             >
               Work
             </NavLink>
+            <NavLink to="/experience">Experience</NavLink>
             <NavLink to="/about">About</NavLink>
-            <NavLink to="/lab">API Lab</NavLink>
             <ThemeButton />
           </nav>
         </div>
@@ -499,9 +479,9 @@ function App() {
           <Route path="/" element={<Home />} />
           <Route path="/work" element={<WorkPage />} />
           <Route path="/work/:slug" element={<Study />} />
-          <Route path="/about" element={<About />} />
           <Route path="/experience" element={<Experience />} />
-          <Route path="/lab" element={<Lab />} />
+          <Route path="/about" element={<About />} />
+          <Route path="/lab" element={<Navigate to="/work" replace />} />
           <Route path="*" element={<Missing />} />
         </Routes>
       </main>
@@ -509,6 +489,7 @@ function App() {
         <div className="shell foot">
           <span>Bhagawat Karhale</span>
           <div>
+            <EmailLink />
             <ResumeLink />
             <ExternalLink href={github}>
               GitHub <ArrowUpRight size={16} aria-hidden />
@@ -516,6 +497,9 @@ function App() {
             <ExternalLink href={linkedin}>
               LinkedIn <ArrowUpRight size={16} aria-hidden />
             </ExternalLink>
+            <a href="/api/profile/" target="_blank" rel="noopener noreferrer">
+              API JSON <ArrowUpRight size={16} aria-hidden />
+            </a>
           </div>
         </div>
       </footer>

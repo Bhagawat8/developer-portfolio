@@ -42,6 +42,22 @@
   color: var(--muted);
   letter-spacing: -0.01em;
 }
+.degree-institution a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--accent);
+  font-weight: 600;
+}
+.degree-institution a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+}
+.degree .degree-note {
+  font-size: 0.9rem;
+  font-style: italic;
+  margin-top: 0.35rem;
+}
 .degree .degree-dates {
   font-size: 0.9rem;
   display: flex;
@@ -136,12 +152,14 @@
 .work-stories {
   margin-top: clamp(3.4rem, 6vw, 5rem);
 }
-.build-note a {
-  display: flex;
-  align-items: center;
-  gap: 0.2rem;
-  font-weight: 660;
-  font-size: 0.94rem;
+.work-stories .section-title {
+  margin-bottom: 0.75rem;
+}
+.tools-note {
+  max-width: 65ch;
+  color: var(--muted);
+  line-height: 1.6;
+  margin-bottom: 1.5rem;
 }
 .stories-body {
   display: grid;
@@ -206,35 +224,6 @@
   margin-top: 1.25rem;
   font: 0.85rem/1.5 var(--mono);
 }
-.build-note {
-  border-top: 1px solid var(--rule);
-  margin-top: 3.25rem;
-  padding-top: 2rem;
-  display: grid;
-  grid-template-columns: minmax(12rem, 0.8fr) 1.4fr;
-  gap: 1rem 2rem;
-}
-.build-note h2 {
-  font-weight: 680;
-  font-size: 1.45rem;
-  letter-spacing: -0.04em;
-}
-.build-note p {
-  color: var(--muted);
-  line-height: 1.65;
-}
-.build-note div {
-  grid-column: 2;
-  display: flex;
-  gap: 0.75rem 1.4rem;
-  flex-wrap: wrap;
-  color: var(--accent);
-}
-
-.build-note a:hover {
-  text-decoration: underline;
-  text-underline-offset: 0.25em;
-}
 @media (max-width: 900px) {
   .credentials {
     grid-template-columns: 0.85fr 1.15fr;
@@ -249,12 +238,8 @@
 }
 @media (max-width: 760px) {
   .credentials,
-  .stories-body,
-  .build-note {
+  .stories-body {
     grid-template-columns: 1fr;
-  }
-  .build-note div {
-    grid-column: 1;
   }
   .certifications ul {
     height: auto;
@@ -276,9 +261,6 @@
   }
   .course-symbol {
     width: 2.35rem;
-  }
-  .build-note {
-    margin-top: 2.5rem;
   }
 }
 @media (max-width: 465px) {

@@ -1,20 +1,25 @@
-import { ExternalLink } from "./Shared";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowUpRight,
   Award,
+  Bot,
   Braces,
   CalendarDays,
   Cloud,
-  Database,
+  CodeXml,
   GraduationCap,
-  ScanText,
+  MapPin,
   Sparkle,
-  Workflow,
+  Terminal,
 } from "lucide-react";
 import type { Profile } from "./api";
-import { ResumeLink } from "./Shared";
+import {
+  CopyEmailButton,
+  EmailLink,
+  ExternalLink,
+  ResumeLink,
+} from "./Shared";
 import "./about.css";
 
 const courseIcons = {
@@ -33,7 +38,16 @@ function Credentials({ profile }: { profile: Profile }) {
           Education
         </h2>
         <h3>{education.degree}</h3>
-        <p>{education.institution}</p>
+        <p className="degree-institution">
+          {education.url ? (
+            <ExternalLink href={education.url}>
+              {education.institution} <ArrowUpRight aria-hidden size={16} />
+            </ExternalLink>
+          ) : (
+            education.institution
+          )}
+        </p>
+        {education.note && <p className="degree-note">{education.note}</p>}
         <p className="degree-dates">
           <CalendarDays aria-hidden size={16} />
           {education.period}
@@ -49,7 +63,7 @@ function Credentials({ profile }: { profile: Profile }) {
       <section className="certifications">
         <h2>
           <Award aria-hidden />
-          Certifications
+          Certifications &amp; Training
         </h2>
         <ul>
           {certifications.map((certificate) => {
@@ -65,7 +79,10 @@ function Credentials({ profile }: { profile: Profile }) {
                   <span>
                     <strong>{certificate.title}</strong>
                     <small>
-                      {certificate.issuer} <span>·</span> {certificate.date}
+                      {certificate.issuer}
+                      {certificate.kind ? ` · ${certificate.kind}` : ""}
+                      {" · "}
+                      {certificate.date}
                     </small>
                   </span>
                   <ArrowUpRight aria-hidden size={20} />
@@ -79,80 +96,89 @@ function Credentials({ profile }: { profile: Profile }) {
   );
 }
 
-const stories = [
+const aiTools = [
   {
-    company: "Baker Hughes",
-    icon: ScanText,
-    title: "Reading engineering reports",
-    question: "Which number belongs to which label?",
-    answer:
-      "A value on a scanned certificate might sit beside its label, below it, or in a table. I combined OCR with the positions of text, tables and formulas to match each value to the right field and return structured JSON.",
-    stack: "Document AI · OCR · JSON",
+    name: "OpenAI Codex",
+    icon: Terminal,
+    category: "Terminal & coding agent",
+    summary: "Feature scaffolding & refactors",
+    details:
+      "I’ve used OpenAI Codex for end-to-end feature scaffolding, targeted multi-file refactors, and tracing changes across frontend and backend layers while reviewing the diffs myself.",
+    focus: "Scaffolding · Refactoring · Code review",
   },
   {
-    company: "123 of AI",
-    icon: Database,
-    title: "Querying data in plain English",
-    question: "How can someone explore a database without writing SQL?",
-    answer:
-      "I built Django and FastAPI endpoints that routed a question to a language model, generated SQL and returned results from PostgreSQL. For questions about documents, I used embedding search to find passages the model could draw on.",
-    stack: "Django · FastAPI · PostgreSQL · AWS",
+    name: "Google Antigravity",
+    icon: Sparkle,
+    category: "Agentic IDE",
+    summary: "Debugging & workspace iteration",
+    details:
+      "I’ve used Google Antigravity for multi-step repository exploration, diagnosing server and environment issues, and iterating on UI and backend updates inside one workspace.",
+    focus: "Debugging · Multi-file edits · Verification",
   },
   {
-    company: "Prodigal AI",
-    icon: Workflow,
-    title: "Coordinating AI agents",
-    question: "How do you keep a script faithful to its outline?",
-    answer:
-      "I split the workflow into outlining, scriptwriting and quality review. I used LangGraph to pass work between agents and refined prompts for OpenAI and Gemini so each stage had the context it needed.",
-    stack: "LangGraph · Airflow · Kafka · Docker",
+    name: "GitHub Copilot",
+    icon: Bot,
+    category: "In-editor assistant",
+    summary: "Inline completion & quick tests",
+    details:
+      "I’ve used GitHub Copilot for fast inline completions, cutting repetitive boilerplate, and drafting unit test ideas directly inside the editor during day-to-day coding.",
+    focus: "Autocomplete · Boilerplate · Unit tests",
+  },
+  {
+    name: "Claude Code",
+    icon: CodeXml,
+    category: "CLI coding assistant",
+    summary: "Exploration & architectural planning",
+    details:
+      "I’ve tried Claude Code for navigating unfamiliar codebases from the terminal, planning changes before editing, and tightening logic across existing modules.",
+    focus: "Codebase exploration · Planning · Terminal",
   },
 ];
 
-function WorkStories({ experience }: Pick<Profile, "experience">) {
-  const [selected, setSelected] = useState(stories[0]);
-  const job = experience.find((item) => item.company === selected.company);
+function AiTools() {
+  const [selected, setSelected] = useState(aiTools[0]);
   return (
     <section className="work-stories">
       <div className="section-title">
         <h2>
-          How I use <em>AI</em>
+          AI tools I <em>use</em>
         </h2>
-        <Link className="text-link" to="/experience">
-          Full experience <ArrowUpRight aria-hidden size={18} />
+        <Link className="text-link" to="/work">
+          See my work <ArrowUpRight aria-hidden size={18} />
         </Link>
       </div>
+      <p className="tools-note">
+        I’ve spent hands-on time with several AI coding tools—comparing how
+        in-editor assistants and agentic workflows fit into real debugging,
+        refactoring, and review.
+      </p>
       <div className="stories-body">
         <div
           className="story-selector"
           role="group"
-          aria-label="Choose an internship"
+          aria-label="Choose an AI tool"
         >
-          {stories.map((story) => (
+          {aiTools.map((tool) => (
             <button
               type="button"
-              key={story.company}
-              aria-pressed={selected === story}
-              aria-controls="story"
-              onClick={() => setSelected(story)}
+              key={tool.name}
+              aria-pressed={selected === tool}
+              aria-controls="ai-tool-detail"
+              onClick={() => setSelected(tool)}
             >
-              <story.icon size={22} aria-hidden />
+              <tool.icon size={22} aria-hidden />
               <span>
-                {story.title}
-                <small>{story.company}</small>
+                {tool.name}
+                <small>{tool.category}</small>
               </span>
             </button>
           ))}
         </div>
-        <article id="story" aria-live="polite" aria-atomic="true">
-          {job && (
-            <small>
-              {job.role} · {job.period}
-            </small>
-          )}
-          <h3>{selected.question}</h3>
-          <p>{selected.answer}</p>
-          <p className="story-stack">{selected.stack}</p>
+        <article id="ai-tool-detail" aria-live="polite" aria-atomic="true">
+          <small>{selected.category}</small>
+          <h3>{selected.summary}</h3>
+          <p>{selected.details}</p>
+          <p className="story-stack">{selected.focus}</p>
         </article>
       </div>
     </section>
@@ -169,6 +195,12 @@ export default function AboutPage({ profile }: { profile: Profile }) {
           </h1>
           <ResumeLink primary />
         </div>
+        <p className="availability-line">
+          <MapPin size={16} aria-hidden />
+          <span>{profile.availability}</span>
+          <span aria-hidden>·</span>
+          <span>{profile.location}</span>
+        </p>
         <p className="lede">
           While studying computer science at RGIPT, I went from building AI
           agents for scriptwriting to helping people query databases in plain
@@ -176,6 +208,8 @@ export default function AboutPage({ profile }: { profile: Profile }) {
           where a number’s position on the page can matter as much as its value.
         </p>
         <div className="profiles">
+          <EmailLink email={profile.email} />
+          <CopyEmailButton email={profile.email} />
           <ExternalLink className="text-link" href={profile.linkedin}>
             LinkedIn <ArrowUpRight size={17} aria-hidden />
           </ExternalLink>
@@ -188,7 +222,7 @@ export default function AboutPage({ profile }: { profile: Profile }) {
         </div>
       </section>
       <Credentials profile={profile} />
-      <WorkStories experience={profile.experience} />
+      <AiTools />
     </div>
   );
 }

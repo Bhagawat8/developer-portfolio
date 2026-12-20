@@ -2,6 +2,7 @@ from django.db import models
 
 
 class Project(models.Model):
+    objects = models.Manager()
     slug = models.SlugField(unique=True)
     title = models.CharField(max_length=120)
     category = models.CharField(max_length=80)
@@ -11,8 +12,16 @@ class Project(models.Model):
     approach = models.TextField()
     limitation = models.TextField()
     highlights = models.JSONField(default=list)
+    topics = models.JSONField(default=list)
+    pipeline = models.JSONField(default=list)
+    outcome = models.CharField(max_length=160, blank=True, default="")
+    period = models.CharField(max_length=40, blank=True, default="")
+    featured = models.BooleanField(default=False)
     repository = models.URLField()
     position = models.PositiveSmallIntegerField()
 
     class Meta:
         ordering = ["position", "slug"]
+
+    def __str__(self) -> str:
+        return str(self.title)

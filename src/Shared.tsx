@@ -1,13 +1,14 @@
-import type { ComponentProps, ReactNode } from "react";
-import { Download, Sparkle, Sun } from "lucide-react";
+import { useEffect, useState, type ComponentProps, type ReactNode } from "react";
+import { Check, Copy, Download, Mail, Sparkle, Sun } from "lucide-react";
 
 export const github = "https://github.com/Bhagawat8";
+export const linkedin =
+  "https://www.linkedin.com/in/bhagawat-karhale-b86084270/";
+export const defaultEmail = "bhagawatkarhale14@gmail.com";
 
 export function ExternalLink(props: ComponentProps<"a">) {
   return <a {...props} target="_blank" rel="noopener noreferrer" />;
 }
-export const linkedin =
-  "https://www.linkedin.com/in/bhagawat-karhale-b86084270/";
 
 export function ResumeLink({ primary = false }: { primary?: boolean }) {
   return (
@@ -19,6 +20,59 @@ export function ResumeLink({ primary = false }: { primary?: boolean }) {
       <Download size={primary ? 20 : 17} aria-hidden />
       Download résumé
     </a>
+  );
+}
+
+export function EmailLink({
+  email = defaultEmail,
+  label,
+}: {
+  email?: string;
+  label?: string;
+}) {
+  return (
+    <a className="text-link" href={"mailto:" + email}>
+      <Mail size={17} aria-hidden />
+      {label ?? email}
+    </a>
+  );
+}
+
+export function CopyEmailButton({ email = defaultEmail }: { email?: string }) {
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (!copied) return;
+    const timer = window.setTimeout(() => setCopied(false), 2000);
+    return () => window.clearTimeout(timer);
+  }, [copied]);
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(email);
+      setCopied(true);
+    } catch {
+      window.location.href = "mailto:" + email;
+    }
+  }
+
+  return (
+    <button
+      type="button"
+      className="btn ghost copy-email"
+      onClick={copy}
+      aria-label={"Copy email address " + email}
+    >
+      {copied ? (
+        <>
+          <Check size={16} aria-hidden /> Copied email
+        </>
+      ) : (
+        <>
+          <Copy size={16} aria-hidden /> Copy email
+        </>
+      )}
+    </button>
   );
 }
 

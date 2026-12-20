@@ -1,4 +1,3 @@
-import { ExternalLink } from "./Shared";
 import { useLayoutEffect, useRef } from "react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import {
@@ -14,7 +13,14 @@ import {
   X,
 } from "lucide-react";
 import { useApi, type Profile, type Project } from "./api";
-import { Eyebrow, Failure, github, Print, ResumeLink } from "./Shared";
+import {
+  ExternalLink,
+  Eyebrow,
+  Failure,
+  github,
+  Print,
+  ResumeLink,
+} from "./Shared";
 import "./work.css";
 import { Skills } from "./Skills";
 
@@ -22,17 +28,17 @@ const internships: Record<string, { icon: typeof Film; summary: string }> = {
   "Baker Hughes": {
     icon: ScanText,
     summary:
-      "I extracted 200+ fields from 10+ types of engineering and manufacturing documents.",
+      "Extracted 200+ fields from 10+ types of engineering and manufacturing documents.",
   },
   "123 of AI": {
     icon: Database,
     summary:
-      "I built an analytics tool that turns plain English questions into PostgreSQL queries.",
+      "Built an analytics tool that turns plain English questions into PostgreSQL queries.",
   },
   "Prodigal AI": {
     icon: Film,
     summary:
-      "I connected AI agents to outline, write and review podcast and film scripts.",
+      "Connected AI agents to outline, write and review podcast and film scripts.",
   },
 };
 
@@ -68,7 +74,9 @@ function History() {
                 <strong>{job.company}</strong>
                 <span className="job-role">{job.role}</span>
                 <span className="takeaway">
-                  {internships[job.company]?.summary ?? job.highlights[0]}
+                  {job.summary ??
+                    internships[job.company]?.summary ??
+                    job.highlights[0]}
                 </span>
               </summary>
               <div className="role-details">
@@ -93,28 +101,10 @@ function History() {
 }
 
 const topics = [
-  { id: "all", label: "All projects", categories: [] },
-  {
-    id: "backend",
-    label: "Backend & APIs",
-    categories: [
-      "Backend engineering",
-      "API development",
-      "Full-stack development",
-    ],
-  },
-  {
-    id: "ml",
-    label: "AI & ML",
-    categories: [
-      "Computer vision",
-      "Language models",
-      "Machine learning",
-      "Applied machine learning",
-      "ML engineering",
-    ],
-  },
-  { id: "algorithms", label: "Algorithms", categories: ["Algorithms"] },
+  { id: "all", label: "All projects" },
+  { id: "backend", label: "Backend & APIs" },
+  { id: "ml", label: "AI & ML" },
+  { id: "algorithms", label: "Algorithms" },
 ];
 
 export function ProjectCover({
@@ -134,9 +124,18 @@ export function ProjectCover({
   );
 }
 
-function ProjectCard({ project }: { project: Project }) {
+export function ProjectCard({ project }: { project: Project }) {
   const { search } = useLocation();
-  const { slug, title, category, summary, stack, repository } = project;
+  const {
+    slug,
+    title,
+    category,
+    summary,
+    stack,
+    repository,
+    outcome,
+    period,
+  } = project;
   const query = new URLSearchParams(search).get("q")?.trim().toLowerCase();
   const matchedSkills = query
     ? project.skills.filter((skill) => skill.toLowerCase().includes(query))
@@ -145,9 +144,13 @@ function ProjectCard({ project }: { project: Project }) {
     <article id={slug} className="project" tabIndex={-1}>
       <ProjectCover slug={slug} lazy />
       <div className="card-text">
-        <span className="category">{category}</span>
+        <div className="card-meta">
+          <span className="category">{category}</span>
+          {period && <span className="period">{period}</span>}
+        </div>
         <h3>{title}</h3>
         <p>{summary}</p>
+        {outcome && <p className="outcome">{outcome}</p>}
         <ul className="chips" aria-label="Technologies">
           {[...new Set([...stack, ...matchedSkills])].map((technology) => (
             <li key={technology}>{technology}</li>
@@ -188,9 +191,13 @@ function ProjectGallery() {
     result.state === "ready"
       ? result.data.filter(
           (project) =>
-            topic.id === "all" || topic.categories.includes(project.category),
+            topic.id === "all" || project.topics.includes(topic.id),
         )
       : [];
+  const showTiered = topic.id === "all" && !query.trim();
+  const featured = showTiered ? matches.filter((p) => p.featured) : [];
+  const additional = showTiered ? matches.filter((p) => !p.featured) : matches;
+
   const { hash } = useLocation();
   const searchInput = useRef<HTMLInputElement>(null);
 
@@ -280,11 +287,32 @@ function ProjectGallery() {
         ) : result.state === "error" ? (
           <Failure retry={retry} />
         ) : matches.length ? (
-          <div className="cards">
-            {matches.map((project) => (
-              <ProjectCard key={project.slug} project={project} />
-            ))}
-          </div>
+          showTiered ? (
+            <div className="tiered-projects">
+              <div className="tier-group">
+                <h3 className="tier-heading">Featured case studies</h3>
+                <div className="cards">
+                  {featured.map((project) => (
+                    <ProjectCard key={project.slug} project={project} />
+                  ))}
+                </div>
+              </div>
+              <div className="tier-group">
+                <h3 className="tier-heading">More projects</h3>
+                <div className="cards">
+                  {additional.map((project) => (
+                    <ProjectCard key={project.slug} project={project} />
+                  ))}
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div className="cards">
+              {matches.map((project) => (
+                <ProjectCard key={project.slug} project={project} />
+              ))}
+            </div>
+          )
         ) : (
           <div className="notice">
             No projects match {query ? "“" + query + "”" : "these filters"}
@@ -315,8 +343,8 @@ export default function WorkPage() {
           </h1>
           <p>
             My work spans <strong>three internships</strong> and{" "}
-            <strong>ten GitHub projects</strong>. I’ve built APIs that plan fuel
-            stops and trained models to read product labels.
+            <strong>ten GitHub projects</strong>—from multi-agent support
+            workflows and Document AI pipelines to Django REST APIs.
           </p>
           <div className="actions">
             <a className="btn primary" href="#projects">
