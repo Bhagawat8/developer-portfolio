@@ -1,4 +1,22 @@
 FEATURED_CONTRIBUTIONS = {
+    "seatrush": {
+        "contribution": (
+            "I built SeatRush end-to-end with Java 21, Spring Boot 4.2, React 19, TypeScript, "
+            "and PostgreSQL 17—designing the Flyway V1–V8 schema, locking strategy for atomic "
+            "holds and gate scans, coalesced SSE availability feed, Razorpay test-mode and "
+            "local checkout/refund state machine, embedded MiniLM semantic assistant, RBAC "
+            "admin console, and hardened non-root Docker build deployed on Render and Neon."
+        ),
+        "verification_label": "How I tested it",
+        "verification": (
+            "GitHub Actions runs 43 JUnit tests against PostgreSQL 17 covering 24-thread "
+            "same-seat contention, 12 simultaneous confirmations, cancel-vs-scan mutual "
+            "exclusion, HMAC tampering, LATE_CAPTURE auto-refunds, a local SMTP sink, MiniLM "
+            "paraphrase ranking, and rate limits, plus Docker build, smoke checks, oxlint, "
+            "npm audit, and 14 Playwright E2E specs (desktop, mobile, and synthetic camera QR). "
+            "A live 20-session race for one seat returned 1 × 200 OK and 19 × 409 Conflict."
+        ),
+    },
     "support-agent": {
         "contribution": (
             "I designed the LangGraph workflow, implemented the refund rules in Python, and built "

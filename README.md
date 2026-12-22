@@ -1,6 +1,6 @@
 # Bhagawat Karhale’s portfolio
 
-A React and TypeScript frontend backed by Django REST Framework and SQLite. Explore Bhagawat’s three internships, browse ten searchable project case studies, or inspect the live REST endpoints powering the site.
+A React and TypeScript frontend backed by Django REST Framework and SQLite. Explore Bhagawat’s three internships, browse eleven searchable project case studies, or inspect the live REST endpoints powering the site.
 
 **Live website:** [developer-portfolio-bdyn.onrender.com](https://developer-portfolio-bdyn.onrender.com/)
 
@@ -83,7 +83,7 @@ Restart Waitress after a new production build so WhiteNoise picks up the new ass
 
 ### Check the portfolio in a browser
 
-1. Open **Home** to inspect the above-the-fold contact actions, internship snapshot cards, four featured case studies, and categorized technical skills.
+1. Open **Home** to inspect the above-the-fold contact actions, internship snapshot cards, five featured case studies, and categorized technical skills.
 2. Open **Work**, choose **AI & ML**, and search for **Chroma**. Open MyScheme Government Benefits Assistant and select **Back to projects**. Both the search text and topic should be preserved, and **Apex Autonomous Support Agent** and **ATLAS Document Intelligence Platform** should appear under **AI & ML**.
 3. Select **Algorithms** with the same search. Use **Reset filters** to restore the tiered project gallery.
 4. Open any case study and verify its **System architecture flow**, open **The problem / How it works / Limitations & trade-offs** sections, and bottom **Previous / Next** navigation.
@@ -92,7 +92,7 @@ Restart Waitress after a new production build so WhiteNoise picks up the new ass
 ## API endpoints
 
 - `GET /api/profile/` returns bio, contact email, availability, education, certifications, internship history, and categorized skills.
-- `GET /api/projects/` (optional `?q=`) returns project summaries with `topics`, `outcome`, `period`, and `featured` metadata.
+- `GET /api/projects/` (optional `?q=`) returns project summaries with `topics`, `outcome`, `period`, `demo_url`, and `featured` metadata.
 - `GET /api/projects/<slug>/` returns the full case study including `highlights` and `pipeline` stages (HTTP 404 for unknown slugs).
 - `GET /api/resume/` serves `catalog/Bhagawat-Karhale-Resume.pdf` as an attachment.
 

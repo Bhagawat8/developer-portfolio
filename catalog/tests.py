@@ -22,7 +22,13 @@ class PortfolioApiTests(TestCase):
         self.assertTrue(group_items.issubset(mapped))
         self.assertIn("SQLite", group_items)
         self.assertIn("GitHub", group_items)
+        self.assertIn("Java", group_items)
+        self.assertIn("Spring Boot", group_items)
         for term, slug in [
+            ("Spring Boot", "seatrush"),
+            ("Playwright", "seatrush"),
+            ("MiniLM", "seatrush"),
+            ("Flyway", "seatrush"),
             ("postman", "fuel-route"),
             ("OpenCV", "conveyor-monitor"),
             ("RAG", "scheme-search"),
@@ -58,7 +64,7 @@ class PortfolioApiTests(TestCase):
         self.assertEqual(len(pdf), int(response["Content-Length"]))
 
     def test_search_stack_and_empty_results(self):
-        self.assertEqual(len(self.get_json("/api/projects/")), 10)
+        self.assertEqual(len(self.get_json("/api/projects/")), 11)
         results = self.get_json("/api/projects/", {"q": " chroMA "})
         self.assertEqual([project["slug"] for project in results], ["scheme-search"])
         self.assertEqual(self.get_json("/api/projects/", {"q": "zzz"}), [])
@@ -66,6 +72,9 @@ class PortfolioApiTests(TestCase):
     def test_detail_and_missing_slug(self):
         project = self.get_json("/api/projects/label-reader/")
         self.assertIn("Florence-2", project["approach"])
+        seatrush = self.get_json("/api/projects/seatrush/")
+        self.assertEqual(seatrush["demo_url"], "https://seatrush-69qi.onrender.com/")
+        self.assertIsNotNone(seatrush["contribution_details"])
         self.assertEqual(self.get_response("/api/projects/missing/").status_code, 404)
 
     def test_catalog_is_read_only(self):
@@ -74,10 +83,13 @@ class PortfolioApiTests(TestCase):
 
     def test_each_case_study_has_metadata_pipeline_and_highlights(self):
         summaries = self.get_json("/api/projects/")
-        self.assertEqual([p["slug"] for p in summaries[:3]], ["support-agent", "label-reader", "fuel-route"])
+        self.assertEqual([p["slug"] for p in summaries[:4]], ["seatrush", "support-agent", "label-reader", "fuel-route"])
         featured = [p["slug"] for p in summaries if p["featured"]]
-        self.assertEqual(featured, ["support-agent", "fuel-route", "freight-rates", "atlas"])
+        self.assertEqual(featured, ["seatrush", "support-agent", "fuel-route", "freight-rates", "atlas"])
         by_slug = {p["slug"]: p for p in summaries}
+        self.assertIn("backend", by_slug["seatrush"]["topics"])
+        self.assertIn("ml", by_slug["seatrush"]["topics"])
+        self.assertEqual(by_slug["seatrush"]["demo_url"], "https://seatrush-69qi.onrender.com/")
         self.assertIn("ml", by_slug["support-agent"]["topics"])
         self.assertIn("backend", by_slug["support-agent"]["topics"])
         self.assertIn("ml", by_slug["atlas"]["topics"])

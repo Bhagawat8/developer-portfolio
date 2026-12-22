@@ -89,9 +89,9 @@ const specialties = [
   {
     title: "Backend development",
     icon: Server,
-    tools: "Python · Django · PostgreSQL · Redis · Docker",
+    tools: "Java · Spring Boot · Python · Django · PostgreSQL · Redis · Docker",
     description:
-      "I design schemas, optimize SQL queries, and build Python and C#/.NET backend services. I use Redis and Airflow/Kafka queues to handle slow work asynchronously and package services with Docker.",
+      "I design schemas, optimize SQL queries, and build Java/Spring Boot, Python, and C#/.NET backend services. I use Redis and Airflow/Kafka queues to handle slow work asynchronously and package services with Docker.",
   },
 ];
 
@@ -190,7 +190,11 @@ function Home() {
           </div>
           <div className="cards">
             {featured.map((project) => (
-              <ProjectCard key={project.slug} project={project} />
+              <ProjectCard
+                key={project.slug}
+                project={project}
+                wide={featured.length % 2 === 1 && project.slug === "seatrush"}
+              />
             ))}
           </div>
         </section>
@@ -294,6 +298,11 @@ function Study() {
             <ExternalLink className="btn primary" href={p.repository}>
               View source on GitHub <ArrowUpRight size={18} aria-hidden />
             </ExternalLink>
+            {p.demo_url && (
+              <ExternalLink className="btn ghost" href={p.demo_url}>
+                Live demo <ArrowUpRight size={17} aria-hidden />
+              </ExternalLink>
+            )}
           </div>
         </div>
         <Print>

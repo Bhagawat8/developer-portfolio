@@ -22,6 +22,10 @@ Row 4: Left: three cardboard boxes on a conveyor belt, a security camera observi
 Row 5: Left: a tilted scrambled multicoloured 3x3 puzzle cube with orbit lines on a deep violet background. Right: A floating framed landscape of purple mountains and a glowing peach sun, materializing out of colorful little pixel squares against pale pink.
 Exact even tile geometry is important, each image separate, no overlap. Ten tiles arranged two side by side, five deep, totally filling the canvas.
 
+### SeatRush cover
+
+[SeatRush](public/projects/seatrush.webp) was added as a standalone vector-to-WebP editorial illustration (`1142 × 550`, matching the aspect ratio of the existing project covers) with SVG risograph stipple grain, dark indigo outlines, four-point stars, warm peach/coral sunset hills, a glowing mint center aisle flanked by curved auditorium seats, and overlapping cream and golden perforated ticket stubs with an abstract QR emblem (no text or logos).
+
 ## Home
 
 [Sunset](public/home-sunset.webp) and [midnight](public/home-midnight.webp)

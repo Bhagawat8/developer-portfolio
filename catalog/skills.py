@@ -1,6 +1,11 @@
 """Skills tied to work samples, separate from each project's core stack."""
 
 PROJECT_SKILLS = {
+    "seatrush": [
+        "Java", "Spring Boot", "Backend", "Frontend", "React", "TypeScript", "CSS",
+        "PostgreSQL", "Flyway", "REST APIs", "LangChain4j", "ONNX Runtime",
+        "Docker", "GitHub Actions", "CI/CD", "JUnit", "Playwright", "System Design",
+    ],
     "support-agent": [
         "Python", "Backend", "FastAPI", "LangGraph", "LangChain", "AI Agents",
         "LLMs", "Generative AI", "React", "CSS", "Node.js", "Docker", "System Design",
@@ -53,8 +58,8 @@ JOB_SKILLS = {
 
 # Coursework and team-workflow exposure separate from project/internship work samples.
 ADDITIONAL_SKILLS = [
-    "C++", "Java", "Rust", "Go", "Bash", "Spring Boot", "Next.js", "Laravel",
-    "Alpine.js", "MySQL", "Linux", "Git", "JUnit", "Jenkins", "Kubernetes",
+    "C++", "Rust", "Go", "Bash", "Next.js", "Laravel",
+    "Alpine.js", "MySQL", "Linux", "Git", "Jenkins", "Kubernetes",
     "Jira", "Agile", "Scrum", "MCP", "MLOps",
 ]
 
@@ -71,7 +76,8 @@ CORE_SKILL_GROUPS = [
     {
         "label": "Backend & APIs",
         "items": [
-            "Python", "Django", "Django REST Framework", "FastAPI", "C#", ".NET",
+            "Python", "Django", "Django REST Framework", "FastAPI", "Java", "Spring Boot",
+            "C#", ".NET",
             "PostgreSQL", "SQLite", "SQL", "Redis", "Kafka", "Apache Airflow",
             "Node.js", "REST APIs", "Docker", "Postman", "API Testing", "Unit Testing",
             "System Design",

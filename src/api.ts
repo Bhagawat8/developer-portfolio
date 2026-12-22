@@ -55,6 +55,7 @@ export type Project = {
   period: string;
   featured: boolean;
   repository: string;
+  demo_url: string;
 };
 
 export type CaseStudy = Project & {

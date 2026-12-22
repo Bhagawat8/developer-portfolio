@@ -18,6 +18,7 @@ class Project(models.Model):
     period = models.CharField(max_length=40, blank=True, default="")
     featured = models.BooleanField(default=False)
     repository = models.URLField()
+    demo_url = models.URLField(blank=True, default="")
     position = models.PositiveSmallIntegerField()
 
     class Meta:

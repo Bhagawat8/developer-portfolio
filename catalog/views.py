@@ -45,6 +45,7 @@ class ProjectSummary(serializers.ModelSerializer):
             "summary",
             "stack",
             "repository",
+            "demo_url",
             "skills",
             "topics",
             "outcome",

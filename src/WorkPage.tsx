@@ -124,7 +124,13 @@ export function ProjectCover({
   );
 }
 
-export function ProjectCard({ project }: { project: Project }) {
+export function ProjectCard({
+  project,
+  wide = false,
+}: {
+  project: Project;
+  wide?: boolean;
+}) {
   const { search } = useLocation();
   const {
     slug,
@@ -133,6 +139,7 @@ export function ProjectCard({ project }: { project: Project }) {
     summary,
     stack,
     repository,
+    demo_url,
     outcome,
     period,
   } = project;
@@ -141,7 +148,11 @@ export function ProjectCard({ project }: { project: Project }) {
     ? project.skills.filter((skill) => skill.toLowerCase().includes(query))
     : [];
   return (
-    <article id={slug} className="project" tabIndex={-1}>
+    <article
+      id={slug}
+      className={wide ? "project flagship" : "project"}
+      tabIndex={-1}
+    >
       <ProjectCover slug={slug} lazy />
       <div className="card-text">
         <div className="card-meta">
@@ -165,13 +176,24 @@ export function ProjectCard({ project }: { project: Project }) {
           >
             Read case study <ArrowRight size={17} aria-hidden />
           </Link>
-          <ExternalLink
-            className="text-link"
-            href={repository}
-            aria-label={title + " on GitHub"}
-          >
-            GitHub <ArrowUpRight size={16} aria-hidden />
-          </ExternalLink>
+          <div className="project-ext-links">
+            {demo_url && (
+              <ExternalLink
+                className="text-link"
+                href={demo_url}
+                aria-label={title + " live demo"}
+              >
+                Live demo <ArrowUpRight size={16} aria-hidden />
+              </ExternalLink>
+            )}
+            <ExternalLink
+              className="text-link"
+              href={repository}
+              aria-label={title + " on GitHub"}
+            >
+              GitHub <ArrowUpRight size={16} aria-hidden />
+            </ExternalLink>
+          </div>
         </div>
       </div>
     </article>
@@ -293,7 +315,11 @@ function ProjectGallery() {
                 <h3 className="tier-heading">Featured case studies</h3>
                 <div className="cards">
                   {featured.map((project) => (
-                    <ProjectCard key={project.slug} project={project} />
+                    <ProjectCard
+                      key={project.slug}
+                      project={project}
+                      wide={featured.length % 2 === 1 && project.slug === "seatrush"}
+                    />
                   ))}
                 </div>
               </div>
@@ -343,9 +369,9 @@ export default function WorkPage() {
           </h1>
           <p>
             Explore what I built across <strong>three internships</strong> and{" "}
-            <strong>ten of my top GitHub projects</strong>, including
-            multi-agent support systems, document AI pipelines, and Django REST
-            APIs.
+            <strong>eleven of my top GitHub projects</strong>, including a
+            full-stack event ticketing platform, multi-agent support systems,
+            document AI pipelines, and Django REST APIs.
           </p>
           <div className="actions">
             <a className="btn primary" href="#projects">
