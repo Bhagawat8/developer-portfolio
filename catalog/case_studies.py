@@ -17,6 +17,22 @@ FEATURED_CONTRIBUTIONS = {
             "A live 20-session race for one seat returned 1 × 200 OK and 19 × 409 Conflict."
         ),
     },
+    "weather-routing": {
+        "contribution": (
+            "I built WeatherRoute Dispatch end-to-end with Django, DRF, React 19, TypeScript, "
+            "and MapLibre GL JS—implementing parallel Valhalla/OSRM truck routing with two-wave "
+            "detour synthesis, maneuver-speed ETA sampling, hourly Open-Meteo interpolation, "
+            "cargo load-weight wind escalation, midpoint Voronoi mileage partitioning, "
+            "singleflight request coalescing, and a 49-frame 0–48 h WebGL corridor heatmap."
+        ),
+        "verification_label": "How I tested it",
+        "verification": (
+            "GitHub Actions runs Ruff linting, Django system checks and migrations, 46 pytest "
+            "cases (risk thresholds, load-weight escalation, Voronoi conservation, singleflight "
+            "caching, and detour error logging), 7 Vitest unit/component tests, TypeScript + "
+            "Vite production build, and Playwright E2E Chromium verification."
+        ),
+    },
     "support-agent": {
         "contribution": (
             "I designed the LangGraph workflow, implemented the refund rules in Python, and built "
@@ -39,7 +55,7 @@ FEATURED_CONTRIBUTIONS = {
         ),
         "verification_label": "How I tested it",
         "verification": (
-            "The repository documents 18 unit and integration tests covering the optimizer, "
+            "The repository runs 24 unit and integration tests in CI covering the optimizer, "
             "station data loading, routing, caching, and API responses. The Postman collection "
             "lets a reviewer run a sample route and inspect its itemized costs and map. Estimates "
             "use a fixed 500-mile range, 10 miles per gallon, and the supplied station prices."

@@ -6,6 +6,11 @@ PROJECT_SKILLS = {
         "PostgreSQL", "Flyway", "REST APIs", "LangChain4j", "ONNX Runtime",
         "Docker", "GitHub Actions", "CI/CD", "JUnit", "Playwright", "System Design",
     ],
+    "weather-routing": [
+        "Python", "Backend", "Frontend", "Django", "Django REST Framework", "REST APIs",
+        "React", "TypeScript", "CSS", "HTML", "Docker", "GitHub Actions", "CI/CD",
+        "Playwright", "Unit Testing", "System Design",
+    ],
     "support-agent": [
         "Python", "Backend", "FastAPI", "LangGraph", "LangChain", "AI Agents",
         "LLMs", "Generative AI", "React", "CSS", "Node.js", "Docker", "System Design",

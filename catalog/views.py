@@ -1,10 +1,15 @@
-from pathlib import Path
+"""REST API views and serializers for the developer portfolio catalog."""
+from __future__ import annotations
 
-from django.db.models import Q
-from django.http import FileResponse, Http404
+from pathlib import Path
+from typing import Any
+
+from django.db.models import Q, QuerySet
+from django.http import FileResponse, Http404, HttpRequest
 from django.views.decorators.http import require_safe
 from rest_framework import generics, serializers
 from rest_framework.decorators import api_view
+from rest_framework.request import Request
 from rest_framework.response import Response
 
 from .case_studies import FEATURED_CONTRIBUTIONS
@@ -12,12 +17,18 @@ from .experience import EXPERIENCE
 from .models import Project
 from .skills import ADDITIONAL_SKILLS, CORE_SKILL_GROUPS, JOB_SKILLS, PROJECT_SKILLS
 
-
 RESUME = Path(__file__).with_name("Bhagawat-Karhale-Resume.pdf")
 
 
+@api_view(["GET"])
+def health(request: Request) -> Response:
+    """Lightweight liveness probe for container and PaaS health checks."""
+    return Response({"status": "ok", "service": "developer-portfolio"})
+
+
 @require_safe
-def resume(request):
+def resume(request: HttpRequest) -> FileResponse:
+    """Serve the latest downloadable resume PDF attachment."""
     try:
         pdf = RESUME.open("rb")
     except FileNotFoundError as exc:
@@ -31,9 +42,11 @@ def resume(request):
 
 
 class ProjectSummary(serializers.ModelSerializer):
+    """Compact project representation used in gallery listings and search."""
+
     skills = serializers.SerializerMethodField()
 
-    def get_skills(self, project):
+    def get_skills(self, project: Project) -> list[str]:
         return PROJECT_SKILLS.get(project.slug, [])
 
     class Meta:
@@ -55,9 +68,11 @@ class ProjectSummary(serializers.ModelSerializer):
 
 
 class ProjectCaseStudy(ProjectSummary):
+    """Full project case-study payload including problem, architecture, and highlights."""
+
     contribution_details = serializers.SerializerMethodField()
 
-    def get_contribution_details(self, project):
+    def get_contribution_details(self, project: Project) -> dict[str, str] | None:
         return FEATURED_CONTRIBUTIONS.get(project.slug)
 
     class Meta(ProjectSummary.Meta):
@@ -73,9 +88,11 @@ class ProjectCaseStudy(ProjectSummary):
 
 
 class ProjectList(generics.ListAPIView):
+    """List portfolio projects with optional full-text `?q=` filtering."""
+
     serializer_class = ProjectSummary
 
-    def get_queryset(self):
+    def get_queryset(self) -> QuerySet[Project]:
         projects = Project.objects.all()
         query = self.request.query_params.get("q", "").strip()
         if query:
@@ -99,16 +116,19 @@ class ProjectList(generics.ListAPIView):
 
 
 class ProjectDetail(generics.RetrieveAPIView):
+    """Retrieve a single project case study by slug."""
+
     serializer_class = ProjectCaseStudy
     queryset = Project.objects.all()
     lookup_field = "slug"
 
 
 @api_view(["GET"])
-def profile(request):
-    return Response({
+def profile(request: Request) -> Response:
+    """Return profile metadata, education, certifications, internships, and skills."""
+    data: dict[str, Any] = {
         "name": "Bhagawat Karhale",
-        "role": "AI Engineer and Backend",
+        "role": "AI/ML & Full-Stack Engineer",
         "availability": "Bachelor of Technology CSE '26 (RGIPT) · Open to full-time AI, SWE & Backend roles",
         "location": "India · Open to relocation & remote",
         "email": "bhagawatkarhale14@gmail.com",
@@ -153,4 +173,5 @@ def profile(request):
         "skills": ["Machine learning", "API development", "Backend development"],
         "github": "https://github.com/Bhagawat8",
         "linkedin": "https://www.linkedin.com/in/bhagawat-karhale-b86084270/",
-    })
+    }
+    return Response(data)

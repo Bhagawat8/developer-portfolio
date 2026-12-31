@@ -4,7 +4,7 @@ from django.conf import settings
 from django.http import FileResponse, HttpResponse
 from django.urls import path, re_path
 
-from catalog.views import ProjectDetail, ProjectList, profile, resume
+from catalog.views import ProjectDetail, ProjectList, health, profile, resume
 
 
 def frontend(request, **kwargs):
@@ -18,6 +18,7 @@ def frontend(request, **kwargs):
 
 
 urlpatterns = [
+    path("api/health/", health),
     path("api/profile/", profile),
     path("api/resume/", resume),
     path("api/projects/", ProjectList.as_view()),

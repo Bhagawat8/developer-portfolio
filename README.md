@@ -1,106 +1,116 @@
-# Bhagawat Karhale’s portfolio
+# Bhagawat Karhale — Developer Portfolio
 
-A React and TypeScript frontend backed by Django REST Framework and SQLite. Explore Bhagawat’s three internships, browse eleven searchable project case studies, or inspect the live REST endpoints powering the site.
+[![CI](https://github.com/Bhagawat8/developer-portfolio/actions/workflows/ci.yml/badge.svg)](https://github.com/Bhagawat8/developer-portfolio/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Live Site](https://img.shields.io/badge/Live_Site-Render-2563EB?logo=render&logoColor=white)](https://developer-portfolio-bdyn.onrender.com/)
 
-**Live website:** [developer-portfolio-bdyn.onrender.com](https://developer-portfolio-bdyn.onrender.com/)
+A full-stack portfolio built with **React, TypeScript, Vite, Django 5.2, Django REST Framework, SQLite, WhiteNoise, and Waitress**. Explore three internships, **12 searchable engineering case studies** (including live demos and architecture flows), categorized technical skills, and a downloadable PDF resume served directly from the API.
 
-## Technology stack
+![Portfolio Desktop View](docs/screenshots/home_desktop.png)
 
-- **Frontend:** React, TypeScript, React Router, CSS, Vite and Lucide icons.
-- **Backend:** Python, Django and Django REST Framework.
-- **Database:** SQLite, populated with project data through Django migrations.
-- **Serving and deployment:** Waitress, WhiteNoise, Docker and Render.
-- **Development:** OpenAI Codex was used to generate and improve code, implement features and troubleshoot issues.
+## Live Demo
 
-## Project structure
+- **Website:** [https://developer-portfolio-bdyn.onrender.com/](https://developer-portfolio-bdyn.onrender.com/)
+- **Resume PDF:** [https://developer-portfolio-bdyn.onrender.com/api/resume/](https://developer-portfolio-bdyn.onrender.com/api/resume/)
+
+*(Free-tier Render hosting may take ~30–45 seconds to wake after idle.)*
+
+## Technology Stack
+
+- **Frontend:** React, TypeScript, React Router, CSS, Vite, Lucide icons, interactive 3D canvas (`Surface.tsx`)
+- **Backend:** Python, Django 5.2, Django REST Framework, typed serializers/views
+- **Database:** SQLite seeded reproducibly through Django migrations (`0001`–`0007`)
+- **Production & CI:** Waitress, WhiteNoise, multi-stage non-root Docker image with `/api/health/` check, Render, and GitHub Actions CI
+
+## Project Structure
 
 ```text
-portfolio/
-├── src/                      React pages, components, API client and styles
-│   ├── main.tsx              App entry point, routes and page components
-│   ├── WorkPage.tsx          Experience and project gallery
-│   ├── AboutPage.tsx         Education, certifications and AI tools
-│   ├── Shared.tsx            Shared links and interface components
-│   ├── Skills.tsx            Skill list component
+developer-portfolio/
+├── .github/workflows/ci.yml  CI: frontend type-check/build + Django check/migrate/test
+├── src/                      React pages, components, API client, and styles
+│   ├── main.tsx              App entry point, routes, and page components
+│   ├── WorkPage.tsx          Experience and searchable project gallery
+│   ├── AboutPage.tsx         Education, certifications, and tools
+│   ├── Shared.tsx            Shared links and UI primitives
+│   ├── Skills.tsx            Categorized skill list component
+│   ├── Surface.tsx           Interactive 3D hero canvas
 │   └── api.ts                API types and data-fetching hook
-├── public/                   Images, project covers and site icon
-├── catalog/                  Django app, project data and API
+├── public/projects/          Project cover thumbnails (`<slug>.webp`)
+├── docs/screenshots/         Desktop & mobile screenshots
+├── catalog/                  Django app, project seed migrations, resume PDF, and API
 │   ├── models.py             Project database model
-│   ├── views.py              API endpoints and serializers
+│   ├── views.py              Typed REST API views, serializers, and health probe
 │   ├── experience.py         Internship details
-│   ├── case_studies.py       Featured project contributions
+│   ├── case_studies.py       Featured project contributions & verification notes
 │   ├── skills.py             Skills and work mappings
-│   ├── migrations/           Database schema and seed data
-│   └── tests.py              Backend tests
-├── server/                   Django settings, routes and WSGI entry point
-├── manage.py                 Django management commands
-├── index.html                Frontend HTML entry point
-├── package.json              Frontend dependencies and scripts
-├── requirements.txt          Python dependencies
-├── Dockerfile                Production container build
-└── Procfile                  Web server startup command
+│   ├── migrations/           Schema and seed data (`0001`–`0007`)
+│   └── tests.py              Backend API & catalog-integrity test suite
+├── server/                   Django settings, URLs, and WSGI entry point
+├── Dockerfile                Multi-stage production build (Node 24 + Python 3.14)
+├── Procfile                  Web server startup command
+├── requirements.txt          Pinned Python dependencies
+└── LICENSE                   MIT License
 ```
 
-## Open the local site
+## Quick Start
 
-Visit [Home](http://127.0.0.1:8195/), [Work](http://127.0.0.1:8195/work), [Experience](http://127.0.0.1:8195/experience), or [About](http://127.0.0.1:8195/about) on this computer. After restarting the computer, open PowerShell in this folder and run the following command. Keep the terminal open while viewing the site.
+Tested with **Python 3.12+** (deployed on 3.14) and **Node.js 24**.
 
-```powershell
-.\.venv\Scripts\waitress-serve.exe --listen=127.0.0.1:8195 server.wsgi:application
-```
-
-## Set up a fresh copy
-
-The project was tested with Python 3.14 and Node.js 24. Run these commands from this folder in PowerShell.
-
-```powershell
+```bash
 python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-npm.cmd ci
-npm.cmd run build
-.\.venv\Scripts\python.exe manage.py migrate
-.\.venv\Scripts\waitress-serve.exe --listen=127.0.0.1:8195 server.wsgi:application
+source .venv/bin/activate   # Windows: .\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+npm ci
+npm run build
+python manage.py migrate --noinput
+waitress-serve --listen=127.0.0.1:8195 server.wsgi:application
 ```
 
-The migrations create and populate the local database. Django and WhiteNoise serve the built React pages and their assets from the same origin as the API.
+Open `http://127.0.0.1:8195/`. Django and WhiteNoise serve the built React app and REST API from the same origin.
 
-## Deploy with Docker or a PaaS host
+### Docker
 
-The included [Dockerfile](Dockerfile) and [Procfile](Procfile) build the React bundle, apply migrations to populate SQLite, and launch `waitress-serve` on `$PORT` (default `8195`). Set `DJANGO_SECRET_KEY` and `DJANGO_ALLOWED_HOSTS` in your hosting environment.
-
-```powershell
-docker build -t bhagawat-portfolio .
-docker run -p 8195:8195 -e DJANGO_ALLOWED_HOSTS="localhost,127.0.0.1" bhagawat-portfolio
+```bash
+docker build -t developer-portfolio .
+docker run --rm -p 8195:8195 \
+  -e DJANGO_SECRET_KEY="$(python -c 'import secrets; print(secrets.token_hex(32))')" \
+  -e DJANGO_ALLOWED_HOSTS="localhost,127.0.0.1" \
+  developer-portfolio
 ```
 
-## Development and testing
+### Local Development & Testing
 
-For live frontend edits, run Django with `.\.venv\Scripts\python.exe manage.py runserver 127.0.0.1:8000` in one terminal and `npm.cmd run dev` in another. Open Vite’s printed local address. Vite forwards requests under `/api/` to Django.
+```bash
+# Terminal 1 — Django API
+python manage.py runserver 127.0.0.1:8000
 
-Run `npm.cmd run build` to type-check and bundle the frontend. Run `.\.venv\Scripts\python.exe manage.py test` for the API tests.
+# Terminal 2 — Vite dev server (proxies /api/* to Django)
+npm run dev
 
-Restart Waitress after a new production build so WhiteNoise picks up the new asset names.
+# Verification
+npm run build
+python manage.py check
+python manage.py test
+```
 
-### Check the portfolio in a browser
+## REST API Endpoints
 
-1. Open **Home** to inspect the above-the-fold contact actions, internship snapshot cards, five featured case studies, and categorized technical skills.
-2. Open **Work**, choose **AI & ML**, and search for **Chroma**. Open MyScheme Government Benefits Assistant and select **Back to projects**. Both the search text and topic should be preserved, and **Apex Autonomous Support Agent** and **ATLAS Document Intelligence Platform** should appear under **AI & ML**.
-3. Select **Algorithms** with the same search. Use **Reset filters** to restore the tiered project gallery.
-4. Open any case study and verify its **System architecture flow**, open **The problem / How it works / Limitations & trade-offs** sections, and bottom **Previous / Next** navigation.
-5. Switch the theme and visit Home, Work, Experience, and About at both desktop and mobile widths.
+| Method & Path | Description |
+| :--- | :--- |
+| `GET /api/health/` | Liveness probe returning `{"status": "ok", "service": "developer-portfolio"}`. |
+| `GET /api/profile/` | Bio, contact email, availability, education, certifications, internships, and skills. |
+| `GET /api/projects/` | Project summaries (optional `?q=` search across title, stack, skills, category, and outcome). |
+| `GET /api/projects/<slug>/` | Full case study including `highlights`, `pipeline`, and contribution notes (`404` if missing). |
+| `GET /api/resume/` | Serves `catalog/Bhagawat-Karhale-Resume.pdf` as an attachment. |
 
-## API endpoints
+## Mobile Preview
 
-- `GET /api/profile/` returns bio, contact email, availability, education, certifications, internship history, and categorized skills.
-- `GET /api/projects/` (optional `?q=`) returns project summaries with `topics`, `outcome`, `period`, `demo_url`, and `featured` metadata.
-- `GET /api/projects/<slug>/` returns the full case study including `highlights` and `pipeline` stages (HTTP 404 for unknown slugs).
-- `GET /api/resume/` serves `catalog/Bhagawat-Karhale-Resume.pdf` as an attachment.
+![Portfolio Mobile View](docs/screenshots/home_mobile.png)
 
-## Code and project sources
+## Artwork & Credits
 
-- `src/` contains the React pages, API client, styles, and interactive 3D canvas (`Surface.tsx`).
-- `src/Shared.tsx` and `src/style.css` define the shared controls, typography, illustrated frames, and light and dark palettes.
-- [Artwork notes](ARTWORK.md) document the generated illustrations. Project covers follow the naming convention `public/projects/<slug>.webp`.
-- `catalog/` contains the data model, API views, serializers, migrations, and tests.
-- `server/` contains the Django settings, URL routing, and WSGI entry point.
-- Each case study links to its source repository. The case studies describe the projects documented there.
+See [ARTWORK.md](ARTWORK.md) for cover artwork notes. Each case study links directly to its corresponding source repository.
+
+## License
+
+Licensed under the [MIT License](LICENSE).
