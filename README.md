@@ -105,7 +105,9 @@ python manage.py test
 
 ## Mobile Preview
 
-![Portfolio Mobile View](docs/screenshots/home_mobile.png)
+<p align="center">
+  <img src="docs/screenshots/home_mobile.png" alt="Portfolio Mobile View" width="320" />
+</p>
 
 ## Artwork & Credits
 
